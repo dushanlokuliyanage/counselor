@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <clipPath id="circle-clip">
+      <circle cx="64" cy="64" r="60" />
+    </clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="#FFFFFF" />
+  <g clip-path="url(#circle-clip)">
+    <circle cx="64" cy="64" r="60" fill="#0067A5" />
+
+    <!-- Heart -->
+    <path
+      d="M64 94C64 94 27 72 27 47.5C27 36.2 35.8 28 46.5 28C53.6 28 60.1 32 64 38.1C67.9 32 74.4 28 81.5 28C92.2 28 101 36.2 101 47.5C101 72 64 94 64 94Z"
+      fill="#F57C42"
+    />
+
+    <!-- Pulse Line -->
+    <path
+      d="M25 65H46L52 54L58 75L66 47L73 69L78 65H103"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="4.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Left Cradling Hand -->
+    <path
+      d="M14 66C14 62 17 59 21 59C24.5 59 27 62 27 66V82L42 93C44.5 95 46 98 46 102V126H31V106L17 95C15 93.5 14 91 14 88V66Z"
+      fill="#57E2B3"
+    />
+    <path
+      d="M27 78L37 85C39.5 86.8 40 90.2 38.2 92.6C36.4 95 33 95.5 30.6 93.7L24 88.8"
+      fill="#57E2B3"
+    />
+
+    <!-- Right Cradling Hand -->
+    <path
+      d="M114 66C114 62 111 59 107 59C103.5 59 101 62 101 66V82L86 93C83.5 95 82 98 82 102V126H97V106L111 95C113 93.5 114 91 114 88V66Z"
+      fill="#57E2B3"
+    />
+    <path
+      d="M101 78L91 85C88.5 86.8 88 90.2 89.8 92.6C91.6 95 95 95.5 97.4 93.7L104 88.8"
+      fill="#57E2B3"
+    />
+  </g>
+</svg>
