@@ -39,14 +39,26 @@ export const updateAppointmentAdminSchema = z.object({
 });
 
 export const createInquirySchema = z.object({
-  name: z.string().trim().min(2, 'Name is required').max(120),
-  email: z.string().trim().email('Valid email address is required').max(160),
-  subject: z.string().trim().min(3, 'Subject is required').max(200),
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Your Name must be at least 2 characters.')
+    .max(120, 'Your Name must be under 120 characters.'),
+  email: z
+    .string()
+    .trim()
+    .email('Please enter a valid email address (e.g. name@example.com).')
+    .max(160, 'Email address must be under 160 characters.'),
+  subject: z
+    .string()
+    .trim()
+    .min(3, 'Subject must be at least 3 characters.')
+    .max(200, 'Subject must be under 200 characters.'),
   message: z
     .string()
     .trim()
-    .min(10, 'Please share at least a brief message (10+ characters)')
-    .max(4000),
+    .min(10, 'Message must be at least 10 characters.')
+    .max(4000, 'Message cannot exceed 4,000 characters.'),
 });
 
 export const loginSchema = z.object({

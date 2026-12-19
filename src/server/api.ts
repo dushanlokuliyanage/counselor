@@ -416,7 +416,23 @@ const app = new Hono<{ Variables: Variables }>()
     );
   })
 
-  .post('/inquiries', zValidator('json', createInquirySchema), async (c) => {
+  .post(
+    '/inquiries',
+    zValidator('json', createInquirySchema, (result, c) => {
+      if (!result.success) {
+        const fieldErrors: Record<string, string> = {};
+        for (const issue of result.error.issues) {
+          const field = String(issue.path[0] ?? 'form');
+          if (!fieldErrors[field]) {
+            fieldErrors[field] = issue.message;
+          }
+        }
+        const firstMsg =
+          result.error.issues[0]?.message ?? 'Please check the highlighted fields.';
+        return c.json({ error: firstMsg, fieldErrors }, 400);
+      }
+    }),
+    async (c) => {
     const body = c.req.valid('json');
 
     const [created] = await db

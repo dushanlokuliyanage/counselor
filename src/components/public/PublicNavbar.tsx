@@ -8,8 +8,8 @@ import { getActionButtonStyle, type SiteSettingsData } from '@/lib/site-settings
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
   { href: '/services', label: 'Services' },
-  { href: '/#focus', label: 'Focus' },
   { href: '/contact', label: 'Contact' },
 ];
 

@@ -67,35 +67,41 @@ export default async function HomePage() {
     <div className="bg-white" style={{ color: settings.primaryColor }}>
       {/* 1. Bright Warm Editorial Hero */}
       <section
-        className="relative overflow-hidden border-b border-[#EFE8E0] pt-24 pb-14 sm:pt-32 sm:pb-24"
+        className="relative flex min-h-[560px] items-center overflow-hidden border-b border-[#EFE8E0] pt-24 pb-12 sm:min-h-[100svh] sm:pt-24 sm:pb-14"
         style={{ backgroundColor: settings.heroBgColor }}
       >
-        {/* Background Photo Anchored Right with Smooth Gradient Fade */}
-        <div className="pointer-events-none absolute inset-0">
+        {/* Background Photo Positioned Below Navbar With Full Headroom */}
+        <div className="pointer-events-none absolute inset-x-0 top-14 bottom-0 sm:top-16">
           <img
             src="/images/hero-counseling-warm.jpg"
             alt="Client speaking comfortably in a warm counseling session"
-            className="h-full w-full object-cover object-[76%_center] sm:object-right"
+            className="h-full w-full object-cover object-[74%_20%] sm:object-[right_35%]"
           />
           <div
             className="absolute inset-0 sm:hidden"
-            style={{ backgroundColor: `${settings.heroBgColor}D1` }}
+            style={{ backgroundColor: `${settings.heroBgColor}D6` }}
           />
           <div
             className="absolute inset-0 hidden sm:block"
             style={{
-              background: `linear-gradient(to right, ${settings.heroBgColor} 0%, ${settings.heroBgColor}EB 45%, ${settings.heroBgColor}26 100%)`,
+              background: `linear-gradient(to right, ${settings.heroBgColor} 0%, ${settings.heroBgColor}EB 44%, ${settings.heroBgColor}1A 100%)`,
+            }}
+          />
+          <div
+            className="absolute inset-x-0 top-0 h-16"
+            style={{
+              background: `linear-gradient(to bottom, ${settings.heroBgColor} 0%, transparent 100%)`,
             }}
           />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-md text-center lg:mx-0">
             <p className="font-heading text-2xl font-normal leading-[1.12] sm:text-4xl">
               {settings.heroEyebrow}
             </p>
 
-            <div className="mx-auto my-4 flex max-w-xs items-center gap-3 sm:my-5">
+            <div className="mx-auto my-4 hidden max-w-xs items-center gap-3 sm:my-5 sm:flex">
               <span className="h-px flex-1 bg-[#D8D0C8]" />
               <span className="text-[11px] font-medium text-[#5C5466]">
                 Online and <strong className="font-semibold">in-person</strong> sessions.
@@ -103,11 +109,11 @@ export default async function HomePage() {
               <span className="h-px flex-1 bg-[#D8D0C8]" />
             </div>
 
-            <h1 className="font-heading text-4xl font-normal leading-[1.03] sm:text-5xl md:text-6xl">
+            <h1 className="font-heading mt-3 text-4xl font-normal leading-[1.03] sm:mt-0 sm:text-5xl md:text-6xl">
               {settings.heroTitle}
             </h1>
 
-            <p className="mt-4 text-xs font-medium text-[#5C5466] sm:text-sm">
+            <p className="mt-4 hidden text-xs font-medium text-[#5C5466] sm:block sm:text-sm">
               {settings.heroSubtitle}
             </p>
 
@@ -145,13 +151,27 @@ export default async function HomePage() {
               {settings.bioStatement}
             </p>
 
-            <div className="mt-7 flex justify-center sm:mt-8 lg:justify-start">
+            <div className="mt-7 flex flex-wrap justify-center gap-3 sm:mt-8 lg:justify-start">
               <Link
                 href="/contact"
                 style={btn.outerStyle}
                 className={`inline-flex items-center gap-3 py-1.5 pr-1.5 pl-5 text-xs font-semibold ${btn.outerClass}`}
               >
                 <span>Schedule a Session</span>
+                <span
+                  style={btn.innerStyle}
+                  className={`flex h-7 w-7 items-center justify-center ${btn.innerClass}`}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </span>
+              </Link>
+
+              <Link
+                href="/about"
+                style={btn.outerStyle}
+                className={`inline-flex items-center gap-3 py-1.5 pr-1.5 pl-5 text-xs font-semibold ${btn.outerClass}`}
+              >
+                <span>About Me</span>
                 <span
                   style={btn.innerStyle}
                   className={`flex h-7 w-7 items-center justify-center ${btn.innerClass}`}

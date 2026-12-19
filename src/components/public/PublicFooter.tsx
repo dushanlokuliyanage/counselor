@@ -10,7 +10,7 @@ export function PublicFooter({ settings }: { settings: SiteSettingsData }) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Editorial Column */}
-          <div className="lg:col-span-6">
+          <div className="text-center lg:col-span-6 lg:text-left">
             <h2
               style={{ color: settings.primaryColor }}
               className="font-heading text-3xl font-normal leading-[1.08] sm:text-4xl lg:text-5xl"
@@ -19,12 +19,12 @@ export function PublicFooter({ settings }: { settings: SiteSettingsData }) {
               <br />
               <em className="italic">psychological</em> support
             </h2>
-            <p className="mt-4 hidden max-w-md text-sm leading-relaxed text-[#5C5466] sm:block">
+            <p className="mx-auto mt-4 hidden max-w-md text-sm leading-relaxed text-[#5C5466] sm:block lg:mx-0">
               Compassionate in-person and telehealth therapy for adults and couples
               navigating anxiety, life transitions, and relationships.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-7 hidden flex-wrap items-center justify-center gap-3 sm:flex lg:justify-start">
               <Link
                 href="/contact"
                 style={btn.outerStyle}
@@ -74,8 +74,8 @@ export function PublicFooter({ settings }: { settings: SiteSettingsData }) {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:opacity-75">
-                    Consultation
+                  <Link href="/about" className="hover:opacity-75">
+                    About Me
                   </Link>
                 </li>
                 <li>

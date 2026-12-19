@@ -190,3 +190,25 @@ export function getActionButtonStyle(settings: SiteSettingsData): {
     },
   };
 }
+
+export function buildWhatsAppUrl(rawPhone: string, message?: string): string {
+  const source = (process.env.WHATSAPP_NUMBER || rawPhone || '70 598 8527').trim();
+  const digits = source.replace(/\D/g, '');
+
+  let normalized = digits;
+  if (digits.length === 9 && digits.startsWith('7')) {
+    normalized = `94${digits}`;
+  } else if (digits.length === 10 && digits.startsWith('07')) {
+    normalized = `94${digits.slice(1)}`;
+  }
+
+  if (!normalized) {
+    normalized = '94705988527';
+  }
+
+  const base = `https://wa.me/${normalized}`;
+  if (!message) {
+    return base;
+  }
+  return `${base}?text=${encodeURIComponent(message)}`;
+}

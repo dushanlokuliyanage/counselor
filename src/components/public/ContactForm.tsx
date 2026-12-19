@@ -1,9 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Loader2, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, Send } from 'lucide-react';
 import { createBrowserRpcClient } from '@/lib/rpc';
-
+import { createInquirySchema } from '@/lib/validators';
 import {
   getButtonRadiusClasses,
   type ButtonRadiusOption,
@@ -19,6 +19,16 @@ interface ContactFormProps {
   buttonRadius?: ButtonRadiusOption;
 }
 
+type FieldName = 'name' | 'email' | 'subject' | 'message';
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const FIELD_LABELS: Record<FieldName, string> = {
+  name: 'Your Name',
+  email: 'Email Address',
+  subject: 'Subject',
+  message: 'Message',
+};
+
 export function ContactForm({
   initialSubject = '',
   crisisPhone = '70 598 8527',
@@ -31,29 +41,91 @@ export function ContactForm({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState(initialSubject);
-  const { outer: radiusClass } = getButtonRadiusClasses(buttonRadius);
   const [message, setMessage] = useState('');
+  const { outer: radiusClass } = getButtonRadiusClasses(buttonRadius);
+
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
+  function clearFieldError(field: FieldName) {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitting(true);
     setError(null);
+
+    // 1. Validate client-side first so exact field errors appear immediately
+    const parsed = createInquirySchema.safeParse({ name, email, subject, message });
+    if (!parsed.success) {
+      const nextFieldErrors: FieldErrors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as FieldName | undefined;
+        if (key && !nextFieldErrors[key]) {
+          nextFieldErrors[key] = issue.message;
+        }
+      }
+      setFieldErrors(nextFieldErrors);
+      const summary = Object.entries(nextFieldErrors)
+        .map(([k, v]) => `${FIELD_LABELS[k as FieldName]}: ${v}`)
+        .join(' ');
+      setError(summary || 'Please check the highlighted fields.');
+      return;
+    }
+
+    setFieldErrors({});
+    setSubmitting(true);
 
     try {
       const res = await rpc.api.inquiries.$post({
-        json: { name, email, subject, message },
+        json: parsed.data,
       });
 
-      const data = await res.json();
+      const data = (await res.json()) as {
+        error?: string | { issues?: Array<{ path?: string[]; message?: string }> };
+        fieldErrors?: Record<string, string>;
+      };
+
       if (!res.ok) {
-        const msg =
-          'error' in data && typeof data.error === 'string'
-            ? data.error
-            : 'Please check your message fields and try again.';
-        setError(msg);
+        const serverFieldErrors: FieldErrors = {};
+
+        if (data.fieldErrors) {
+          for (const [key, msg] of Object.entries(data.fieldErrors)) {
+            if (key in FIELD_LABELS && typeof msg === 'string') {
+              serverFieldErrors[key as FieldName] = msg;
+            }
+          }
+        } else if (
+          data.error &&
+          typeof data.error === 'object' &&
+          Array.isArray(data.error.issues)
+        ) {
+          for (const issue of data.error.issues) {
+            const key = issue.path?.[0];
+            if (key && key in FIELD_LABELS && issue.message && !serverFieldErrors[key as FieldName]) {
+              serverFieldErrors[key as FieldName] = issue.message;
+            }
+          }
+        }
+
+        if (Object.keys(serverFieldErrors).length > 0) {
+          setFieldErrors(serverFieldErrors);
+          const summary = Object.entries(serverFieldErrors)
+            .map(([k, v]) => `${FIELD_LABELS[k as FieldName]}: ${v}`)
+            .join(' ');
+          setError(summary);
+        } else if (typeof data.error === 'string' && data.error.trim()) {
+          setError(data.error);
+        } else {
+          setError('Unable to send message. Please review the form and try again.');
+        }
         return;
       }
 
@@ -62,8 +134,9 @@ export function ContactForm({
       setEmail('');
       setSubject('');
       setMessage('');
+      setFieldErrors({});
     } catch {
-      setError('Unable to send your inquiry right now. Please try again.');
+      setError('Network error while sending your message. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -98,9 +171,12 @@ export function ContactForm({
     );
   }
 
+  const trimmedMessageLen = message.trim().length;
+
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className="rounded-2xl border border-[#EAE6EE] bg-white p-5 shadow-2xs sm:rounded-3xl sm:p-8"
     >
       <h2
@@ -114,8 +190,12 @@ export function ContactForm({
       </p>
 
       {error && (
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-relaxed text-red-700 sm:text-sm"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
@@ -132,11 +212,22 @@ export function ContactForm({
               id="inquiry-name"
               type="text"
               required
+              aria-invalid={Boolean(fieldErrors.name)}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                clearFieldError('name');
+              }}
               placeholder="Alex Morgan"
-              className="mt-1.5 w-full rounded-xl border border-[#D6CFC1] bg-[#FAF8F4] px-4 py-3 text-sm text-[#242B28] focus:border-[#355245] focus:bg-white focus:outline-none"
+              className={`mt-1.5 w-full rounded-xl border bg-[#FAF8F4] px-4 py-3 text-sm text-[#242B28] focus:bg-white focus:outline-none ${
+                fieldErrors.name
+                  ? 'border-red-400 focus:border-red-500'
+                  : 'border-[#D6CFC1] focus:border-[#355245]'
+              }`}
             />
+            {fieldErrors.name && (
+              <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.name}</p>
+            )}
           </div>
 
           <div>
@@ -150,11 +241,22 @@ export function ContactForm({
               id="inquiry-email"
               type="email"
               required
+              aria-invalid={Boolean(fieldErrors.email)}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clearFieldError('email');
+              }}
               placeholder="alex@example.com"
-              className="mt-1.5 w-full rounded-xl border border-[#D6CFC1] bg-[#FAF8F4] px-4 py-3 text-sm text-[#242B28] focus:border-[#355245] focus:bg-white focus:outline-none"
+              className={`mt-1.5 w-full rounded-xl border bg-[#FAF8F4] px-4 py-3 text-sm text-[#242B28] focus:bg-white focus:outline-none ${
+                fieldErrors.email
+                  ? 'border-red-400 focus:border-red-500'
+                  : 'border-[#D6CFC1] focus:border-[#355245]'
+              }`}
             />
+            {fieldErrors.email && (
+              <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.email}</p>
+            )}
           </div>
         </div>
 
@@ -169,29 +271,66 @@ export function ContactForm({
             id="inquiry-subject"
             type="text"
             required
+            aria-invalid={Boolean(fieldErrors.subject)}
             value={subject}
-            onChange={(e) => setSubject(e.target.value)}
+            onChange={(e) => {
+              setSubject(e.target.value);
+              clearFieldError('subject');
+            }}
             placeholder="Questions about couples counseling availability"
-            className="mt-1.5 w-full rounded-xl border border-[#D6CFC1] bg-[#FAF8F4] px-4 py-3 text-sm text-[#242B28] focus:border-[#355245] focus:bg-white focus:outline-none"
+            className={`mt-1.5 w-full rounded-xl border bg-[#FAF8F4] px-4 py-3 text-sm text-[#242B28] focus:bg-white focus:outline-none ${
+              fieldErrors.subject
+                ? 'border-red-400 focus:border-red-500'
+                : 'border-[#D6CFC1] focus:border-[#355245]'
+            }`}
           />
+          {fieldErrors.subject && (
+            <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.subject}</p>
+          )}
         </div>
 
         <div>
-          <label
-            htmlFor="inquiry-message"
-            className="block text-sm font-medium text-[#242B28]"
-          >
-            Message
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="inquiry-message"
+              className="block text-sm font-medium text-[#242B28]"
+            >
+              Message
+            </label>
+            <span
+              className={`text-[11px] font-medium ${
+                trimmedMessageLen >= 10
+                  ? 'text-[#3E6B5C]'
+                  : fieldErrors.message
+                    ? 'text-red-600'
+                    : 'text-[#6E7772]'
+              }`}
+            >
+              {trimmedMessageLen < 10
+                ? `${trimmedMessageLen}/10 characters min`
+                : `${trimmedMessageLen} characters`}
+            </span>
+          </div>
           <textarea
             id="inquiry-message"
             required
             rows={5}
+            aria-invalid={Boolean(fieldErrors.message)}
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="Share a brief note about what you are looking for or any questions you have..."
-            className="mt-1.5 w-full rounded-xl border border-[#D6CFC1] bg-[#FAF8F4] px-4 py-3 text-sm text-[#242B28] focus:border-[#355245] focus:bg-white focus:outline-none"
+            onChange={(e) => {
+              setMessage(e.target.value);
+              clearFieldError('message');
+            }}
+            placeholder="Share a brief note about what you are looking for or any questions you have (at least 10 characters)..."
+            className={`mt-1.5 w-full rounded-xl border bg-[#FAF8F4] px-4 py-3 text-sm text-[#242B28] focus:bg-white focus:outline-none ${
+              fieldErrors.message
+                ? 'border-red-400 focus:border-red-500'
+                : 'border-[#D6CFC1] focus:border-[#355245]'
+            }`}
           />
+          {fieldErrors.message && (
+            <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.message}</p>
+          )}
         </div>
       </div>
 

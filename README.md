@@ -1,6 +1,6 @@
 # Serene Horizon Counseling
 
-A full-stack counseling & therapy practice web application with a live-customizable public website, direct WhatsApp & email inquiries, and a protected counselor admin dashboard—built with **Next.js 15**, **Hono**, **Neon PostgreSQL**, **Drizzle ORM**, and **Cloudflare Workers**.
+A full-stack counseling & therapy practice web application with a live-customizable public website, direct WhatsApp & email inquiries, and a protected counselor admin dashboard - built with **Next.js 15**, **Hono**, **Neon PostgreSQL**, **Drizzle ORM**, and **Cloudflare Workers**.
 
 ---
 
