@@ -83,11 +83,6 @@ export function PublicFooter({ settings }: { settings: SiteSettingsData }) {
                     Contacts
                   </Link>
                 </li>
-                <li>
-                  <Link href="/admin" className="hover:opacity-75">
-                    Admin Portal
-                  </Link>
-                </li>
               </ul>
               <ul className="space-y-2.5">
                 <li>
